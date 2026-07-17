@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <title>Job Application Assistant</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f7f9fc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --text-primary: #1a202c;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --blue: #2563eb;
+            --blue-light: #eff6ff;
+            --blue-hover: #1d4ed8;
+            --green: #16a34a;
+            --green-light: #f0fdf4;
+            --yellow: #d97706;
+            --yellow-light: #fffbeb;
+            --red: #dc2626;
+            --red-light: #fef2f2;
+            --purple: #7c3aed;
+            --purple-light: #f5f3ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            background: var(--blue);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--green-light);
+            border: 1px solid #bbf7d0;
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--green);
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--green);
+            border-radius: 50%;
+        }
+
+        .last-sync {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Action Buttons */
+        .actions-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .action-btn:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .action-btn .btn-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn .btn-count {
+            background: var(--blue-light);
+            color: var(--blue);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .btn-send {
+            border-color: #bbf7d0;
+            background: var(--green-light);
+            color: var(--green);
+        }
+        .btn-send:hover {
+            background: #dcfce7;
+            border-color: var(--green);
+        }
+
+        .btn-search {
+            border-color: #bfdbfe;
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+        .btn-search:hover {
+            background: #dbeafe;
+            border-color: var(--blue);
+        }
+
+        .btn-import {
+            border-color: #ddd6fe;
+            background: var(--purple-light);
+            color: var(--purple);
+        }
+        .btn-import:hover {
+            background: #ede9fe;
+            border-color: var(--purple);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 22px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: var(--green-light);
+            border: 1px solid #bbf7d0;
+            color: var(--green);
+        }
+
+        .toast.error {
+            background: var(--red-light);
+            border: 1px solid #fecaca;
+            color: var(--red);
+        }
+
+        .toast.info {
+            background: var(--blue-light);
+            border: 1px solid #bfdbfe;
+            color: var(--blue);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            transition: border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--blue);
+        }
+
+        .stat-card:nth-child(1) { border-left: 3px solid var(--blue); }
+        .stat-card:nth-child(2) { border-left: 3px solid var(--green); }
+        .stat-card:nth-child(3) { border-left: 3px solid var(--yellow); }
+        .stat-card:nth-child(4) { border-left: 3px solid var(--purple); }
+        .stat-card:nth-child(5) { border-left: 3px solid var(--red); }
+
+        .stat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .stat-card:nth-child(1) .stat-icon { background: var(--blue-light); }
+        .stat-card:nth-child(2) .stat-icon { background: var(--green-light); }
+        .stat-card:nth-child(3) .stat-icon { background: var(--yellow-light); }
+        .stat-card:nth-child(4) .stat-icon { background: var(--purple-light); }
+        .stat-card:nth-child(5) .stat-icon { background: var(--red-light); }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-card:nth-child(1) .stat-value { color: var(--blue); }
+        .stat-card:nth-child(2) .stat-value { color: var(--green); }
+        .stat-card:nth-child(3) .stat-value { color: var(--yellow); }
+        .stat-card:nth-child(4) .stat-value { color: var(--purple); }
+        .stat-card:nth-child(5) .stat-value { color: var(--red); }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 20px;
+        }
+
+        /* Card Component */
+        .card {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1.5px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-body {
+            padding: 14px 20px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 6px;
+        }
+
+        .filter-btn {
+            padding: 5px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .filter-btn.active {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: white;
+        }
+
+        /* Applications Table */
+        .app-table {
+            width: 100%;
+        }
+
+        .app-row {
+            display: grid;
+            grid-template-columns: 36px 1fr 1fr 130px 90px;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+            gap: 10px;
+        }
+
+        .app-row:hover {
+            background: #f8fafc;
+        }
+
+        .app-row:last-child {
+            border-bottom: none;
+        }
+
+        .app-row-header {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding-bottom: 10px;
+            border-bottom: 1.5px solid var(--border);
+        }
+
+        .app-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .app-company {
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .app-role {
+            color: var(--text-secondary);
+            font-size: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-source {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .source-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .source-dot.infojobs { background: #0ea5e9; }
+        .source-dot.indeed { background: #2563eb; }
+        .source-dot.tecnoempleo { background: #16a34a; }
+        .source-dot.glassdoor { background: #059669; }
+        .source-dot.career { background: #7c3aed; }
+
+        .status-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-tag.found {
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+
+        .status-tag.applied {
+            background: var(--yellow-light);
+            color: var(--yellow);
+        }
+
+        .status-tag.interview {
+            background: var(--purple-light);
+            color: var(--purple);
+        }
+
+        .status-tag.offer {
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .status-tag.rejected {
+            background: var(--red-light);
+            color: var(--red);
+        }
+
+        /* Pipeline */
+        .pipeline {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pipeline-stage {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pipeline-label {
+            width: 90px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .pipeline-bar-bg {
+            flex: 1;
+            height: 24px;
+            background: #f1f5f9;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .pipeline-bar {
+            height: 100%;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            transition: width 0.8s ease;
+        }
+
+        .pipeline-bar.found { background: #bfdbfe; color: var(--blue); }
+        .pipeline-bar.applied { background: #fef3c7; color: var(--yellow); }
+        .pipeline-bar.interview { background: #ddd6fe; color: var(--purple); }
+        .pipeline-bar.offer { background: #bbf7d0; color: var(--green); }
+
+        /* Sector Breakdown */
+        .sector-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .sector-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sector-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .sector-icon.cyber { background: var(--red-light); }
+        .sector-icon.dev { background: var(--blue-light); }
+
+        .sector-info {
+            flex: 1;
+        }
+
+        .sector-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sector-bar-bg {
+            height: 5px;
+            background: #f1f5f9;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .sector-bar {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.8s ease;
+        }
+
+        .sector-bar.cyber { background: var(--red); }
+        .sector-bar.dev { background: var(--blue); }
+
+        .sector-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* Tech Stack */
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tech-tag {
+            padding: 5px 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+
+        .tech-tag:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .tech-tag.highlight {
+            border-color: #bfdbfe;
+            color: var(--blue);
+            background: var(--blue-light);
+        }
+
+        /* Refresh Button */
+        .btn-refresh {
+            border-color: #e2e8f0;
+            background: white;
+            color: var(--text-secondary);
+        }
+        .btn-refresh:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+        .btn-refresh.loading .btn-icon svg {
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-bottom: 20px;
+        }
+
+        .profile-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+            transition: opacity 0.2s;
+        }
+
+        .profile-avatar:hover {
+            opacity: 0.9;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .profile-avatar .avatar-upload-hint {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 0;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .profile-avatar:hover .avatar-upload-hint {
+            opacity: 1;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .profile-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .profile-headline {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .profile-location {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 2px 0 0 0;
+        }
+
+        .profile-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .profile-link {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--blue);
+            text-decoration: none;
+            transition: opacity 0.15s;
+        }
+
+        .profile-link:hover {
+            opacity: 0.7;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 32px;
+        }
+
+        .profile-stat {
+            text-align: center;
+        }
+
+        .profile-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--blue);
+            line-height: 1;
+        }
+
+        .profile-stat-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1.5px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 14px;
+        }
+
+        .footer-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            transition: color 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .footer-link:hover {
+            color: var(--blue);
+        }
+
+        .footer-copy {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .app-row {
+                grid-template-columns: 1fr 100px;
+            }
+            .app-row > :nth-child(1),
+            .app-row > :nth-child(3),
+            .app-row > :nth-child(4) {
+                display: none;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Profile Card -->
+        <div class="profile-card">
+            <div class="profile-left">
+                <div class="profile-avatar" id="profileAvatar" onclick="uploadPhoto()" title="Click to change photo">
+                    <span id="avatarInitials">RM</span>
+                    <div class="avatar-upload-hint">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <h2 class="profile-name" id="profileName">Rosalino Martinez Alban</h2>
+                    <p class="profile-headline">Full Stack Developer | Master en Ciberseguridad y IA</p>
+                    <p class="profile-location">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        Madrid, Spain
+                    </p>
+                    <div class="profile-links">
+                        <a id="profileLinkedIn" href="https://linkedin.com/in/rosalino-martinez-alban-305586370" target="_blank" class="profile-link">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                            LinkedIn
+                        </a>
+                        <a href="https://github.com/Rosalinowastaken" target="_blank" class="profile-link">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                            GitHub
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="profileStatTotal">21</div>
+                    <div class="profile-stat-label">Ofertas</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="profileStatApplied">14</div>
+                    <div class="profile-stat-label">Enviadas</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="profileStatPending">7</div>
+                    <div class="profile-stat-label">Pendientes</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions-bar">
+            <button class="action-btn btn-send" id="btnSendEmails" onclick="sendEmails()">
+                <span class="btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+                Enviar Emails Pendientes
+                <span class="btn-count" id="pendingCount">12</span>
+            </button>
+            <button class="action-btn btn-search" id="btnSearchJobs" onclick="searchJobs('profile')">
+                <span class="btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+                Buscar por Mi Perfil
+            </button>
+            <button class="action-btn btn-search" onclick="searchJobs('all')" style="font-size:12px; padding:10px 16px;">
+                <span class="btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                Buscar Todo
+            </button>
+            <button class="action-btn btn-search" onclick="searchJobs('cybersecurity')" style="font-size:12px; padding:10px 16px;">
+                <span class="btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                Solo Ciberseguridad
+            </button>
+            <button class="action-btn btn-search" onclick="searchJobs('developer')" style="font-size:12px; padding:10px 16px;">
+                <span class="btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+                Solo Developer
+            </button>
+            <button class="action-btn btn-import" onclick="importCV()">
+                <span class="btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg></span>
+                Importar CV
+            </button>
+            <button class="action-btn btn-refresh" id="btnRefresh" onclick="refreshData()">
+                <span class="btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>
+                Actualizar
+            </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></div>
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">Total Ofertas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                <div class="stat-value" id="statApplied">0</div>
+                <div class="stat-label">Enviadas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                <div class="stat-value" id="statFound">0</div>
+                <div class="stat-label">Pendientes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+                <div class="stat-value" id="statInterview">0</div>
+                <div class="stat-label">Entrevistas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 6 9 6 9z"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 18 9 18 9z"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+                <div class="stat-value" id="statOffer">0</div>
+                <div class="stat-label">Ofertas</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Applications Table -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Aplicaciones</div>
+                    <div class="filters">
+                        <button class="filter-btn active" data-filter="all">Todas</button>
+                        <button class="filter-btn" data-filter="cyber">Ciberseguridad</button>
+                        <button class="filter-btn" data-filter="dev">Developer</button>
+                        <button class="filter-btn" data-filter="found">Pendientes</button>
+                        <button class="filter-btn" data-filter="applied">Enviadas</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="app-table">
+                        <div class="app-row app-row-header">
+                            <div>#</div>
+                            <div>Empresa</div>
+                            <div>Puesto</div>
+                            <div>Fuente</div>
+                            <div>Estado</div>
+                        </div>
+                        <div id="appList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+                <!-- Pipeline -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Pipeline</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="pipeline" id="pipeline"></div>
+                    </div>
+                </div>
+
+                <!-- Sector Breakdown -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Sectores</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="sector-list" id="sectors"></div>
+                    </div>
+                </div>
+
+                <!-- Tech Stack -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Stack Utilizado</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="tech-grid">
+                            <div class="tech-tag highlight">Python</div>
+                            <div class="tech-tag highlight">Selenium</div>
+                            <div class="tech-tag highlight">LaTeX</div>
+                            <div class="tech-tag">LuaLaTeX</div>
+                            <div class="tech-tag">XeLaTeX</div>
+                            <div class="tech-tag">SQLite</div>
+                            <div class="tech-tag">PowerShell</div>
+                            <div class="tech-tag">Outlook COM</div>
+                            <div class="tech-tag">CSV</div>
+                            <div class="tech-tag">JSON</div>
+                            <div class="tech-tag">Web Scraping</div>
+                            <div class="tech-tag">Automation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LinkedIn Config -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Configuracion</div>
+                    </div>
+                    <div class="card-body">
+                        <div id="linkedinInput">
+                            <p style="color:var(--text-secondary); font-size:12px; margin-bottom:8px;">URL perfil LinkedIn:</p>
+                            <div style="display:flex; gap:6px;">
+                                <input type="text" id="linkedinUrlInput" placeholder="linkedin.com/in/tu-perfil" style="flex:1; padding:6px 10px; background:white; border:1.5px solid var(--border); border-radius:6px; color:var(--text-primary); font-size:12px; font-family:'JetBrains Mono',monospace; outline:none;" />
+                                <button onclick="saveLinkedIn()" style="padding:6px 10px; background:var(--blue); border:none; border-radius:6px; color:white; font-size:11px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif;">OK</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Results -->
+                <div class="card" id="searchResultsCard" style="display:none;">
+                    <div class="card-header">
+                        <div class="card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Resultados Busqueda</div>
+                        <span id="searchCount" style="font-size:12px; color:var(--text-muted);"></span>
+                    </div>
+                    <div class="card-body" style="max-height:300px; overflow-y:auto;">
+                        <div id="searchResults"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-copy">
+                Job Application Assistant v1.0 &mdash; Python + LaTeX + PowerShell
+            </div>
+            <div class="last-sync" id="lastSync"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data from CSV
+        const applications = [
+            { date: "2026-07-14", company: "Baoss", sector: "Cybersecurity", role: "Analista N2", status: "applied", source: "", notes: "" },
+            { date: "2026-07-14", company: "Grupo Hasten", sector: "Cybersecurity", role: "Analista Seguridad Junior", status: "applied", source: "", notes: "" },
+            { date: "2026-07-14", company: "Michael Page", sector: "Cybersecurity", role: "Especialista SOC N2", status: "applied", source: "", notes: "" },
+            { date: "2026-07-14", company: "UST", sector: "Cybersecurity", role: "L1 SOC Analyst", status: "applied", source: "", notes: "" },
+            { date: "2026-07-17", company: "Aubay", sector: "Cybersecurity", role: "GRC Junior", status: "found", source: "infojobs.net", notes: "Madrid Hybrid" },
+            { date: "2026-07-17", company: "Deloitte", sector: "Cybersecurity", role: "Cybersecurity & Tech Talent Track", status: "found", source: "infojobs.net", notes: "Madrid Hybrid - Sept 2026" },
+            { date: "2026-07-17", company: "Globant", sector: "Software Engineering", role: "Junior Java Developer", status: "found", source: "career.globant.com", notes: "Madrid" },
+            { date: "2026-07-17", company: "Grupo Digital", sector: "Cybersecurity", role: "Tecnico Ciberseguridad + IA Junior", status: "found", source: "indeed.com", notes: "Madrid" },
+            { date: "2026-07-17", company: "Second Window", sector: "Cybersecurity", role: "Analista Ciberseguridad Junior", status: "found", source: "tecnoempleo.com", notes: "Madrid" },
+            { date: "2026-07-17", company: "GMV", sector: "Cybersecurity", role: "Consultor junior de Ciberseguridad", status: "found", source: "tecnoempleo.com", notes: "Madrid Hybrid" },
+            { date: "2026-07-17", company: "PwC", sector: "Cybersecurity", role: "Consultor Junior de Ciberseguridad", status: "found", source: "indeed.com", notes: "Madrid - €30k-45k" },
+            { date: "2026-07-17", company: "EY", sector: "Cybersecurity", role: "Consultor/a Junior Ciberseguridad", status: "found", source: "indeed.com", notes: "Madrid" },
+            { date: "2026-07-17", company: "KPMG", sector: "Cybersecurity", role: "Consultor/a Junior de Ciberseguridad", status: "found", source: "indeed.com", notes: "Madrid" },
+            { date: "2026-07-17", company: "Babel", sector: "Cybersecurity", role: "Consultor Junior GRC Ciberseguridad", status: "found", source: "indeed.com", notes: "Madrid" },
+            { date: "2026-07-17", company: "Grupo Digital", sector: "Software Engineering", role: "Desarrollador Fullstack Java/Angular", status: "found", source: "tecnoempleo.com", notes: "Madrid Hybrid" },
+            { date: "2026-07-17", company: "GMV", sector: "Software Engineering", role: "Ingeniero Software Full Stack", status: "found", source: "tecnoempleo.com", notes: "Madrid Hybrid" },
+            { date: "2026-07-17", company: "PANEL Sistemas", sector: "Software Engineering", role: "FullStack Developer Angular/Ionic/Java", status: "found", source: "tecnoempleo.com", notes: "100% Remoto" },
+            { date: "2026-07-17", company: "Second Window", sector: "Software Engineering", role: "Fullstack React/Node/MongoDB", status: "found", source: "tecnoempleo.com", notes: "100% Remoto" },
+            { date: "2026-07-17", company: "CIB Labs", sector: "Software Engineering", role: "Desarrollador Full Stack Java", status: "found", source: "tecnoempleo.com", notes: "100% Remoto" },
+            { date: "2026-07-17", company: "TMC", sector: "Software Engineering", role: "Fullstack Developer React/Java Spring", status: "found", source: "glassdoor.com", notes: "Madrid" },
+            { date: "2026-07-17", company: "PayMark Fast", sector: "Software Engineering", role: "Programador Junior Full Stack", status: "found", source: "glassdoor.com", notes: "Madrid" },
+        ];
+
+        // Set last sync time
+        document.getElementById('lastSync').textContent = `Sync: ${new Date().toLocaleString('es-ES')}`;
+
+        // Calculate stats
+        const stats = {
+            total: applications.length,
+            applied: applications.filter(a => a.status === 'applied').length,
+            found: applications.filter(a => a.status === 'found').length,
+            interview: applications.filter(a => a.status === 'interview').length,
+            offer: applications.filter(a => a.status === 'offer').length,
+        };
+
+        // Animate stats
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            const range = end - start;
+            const startTime = performance.now();
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                obj.textContent = Math.round(start + range * eased);
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        animateValue('statTotal', 0, stats.total, 1000);
+        animateValue('statApplied', 0, stats.applied, 1000);
+        animateValue('statFound', 0, stats.found, 1000);
+        animateValue('statInterview', 0, stats.interview, 1000);
+        animateValue('statOffer', 0, stats.offer, 1000);
+
+        // Render applications
+        function renderApps(filter = 'all') {
+            const list = document.getElementById('appList');
+            let filtered = applications;
+
+            if (filter === 'cyber') filtered = applications.filter(a => a.sector === 'Cybersecurity');
+            else if (filter === 'dev') filtered = applications.filter(a => a.sector === 'Software Engineering');
+            else if (filter === 'found') filtered = applications.filter(a => a.status === 'found');
+            else if (filter === 'applied') filtered = applications.filter(a => a.status === 'applied');
+
+            list.innerHTML = filtered.map((app, i) => `
+                <div class="app-row">
+                    <div class="app-num">${String(i + 1).padStart(2, '0')}</div>
+                    <div class="app-company">${app.company}</div>
+                    <div class="app-role">${app.role}</div>
+                    <div class="app-source">
+                        ${app.source ? `<span class="source-dot ${app.source.split('.')[0]}"></span>${app.source.split('.')[0]}` : '<span style="color: var(--text-muted)">—</span>'}
+                    </div>
+                    <div><span class="status-tag ${app.status}">${app.status}</span></div>
+                </div>
+            `).join('');
+        }
+
+        renderApps();
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderApps(btn.dataset.filter);
+            });
+        });
+
+        // Render pipeline
+        const pipelineData = [
+            { label: 'Encontradas', count: stats.found, total: stats.total, class: 'found' },
+            { label: 'Enviadas', count: stats.applied, total: stats.total, class: 'applied' },
+            { label: 'Entrevistas', count: stats.interview, total: stats.total, class: 'interview' },
+            { label: 'Ofertas', count: stats.offer, total: stats.total, class: 'offer' },
+        ];
+
+        document.getElementById('pipeline').innerHTML = pipelineData.map(p => `
+            <div class="pipeline-stage">
+                <div class="pipeline-label">${p.label}</div>
+                <div class="pipeline-bar-bg">
+                    <div class="pipeline-bar ${p.class}" style="width: ${p.total > 0 ? (p.count / p.total * 100) : 0}%">
+                        ${p.count}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // Render sectors
+        const cyberCount = applications.filter(a => a.sector === 'Cybersecurity').length;
+        const devCount = applications.filter(a => a.sector === 'Software Engineering').length;
+        const maxSector = Math.max(cyberCount, devCount);
+
+        document.getElementById('sectors').innerHTML = `
+            <div class="sector-item">
+                <div class="sector-icon cyber"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                <div class="sector-info">
+                    <div class="sector-name">Ciberseguridad</div>
+                    <div class="sector-bar-bg">
+                        <div class="sector-bar cyber" style="width: ${(cyberCount / maxSector * 100)}%"></div>
+                    </div>
+                </div>
+                <div class="sector-count">${cyberCount}</div>
+            </div>
+            <div class="sector-item">
+                <div class="sector-icon dev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+                <div class="sector-info">
+                    <div class="sector-name">Software Engineering</div>
+                    <div class="sector-bar-bg">
+                        <div class="sector-bar dev" style="width: ${(devCount / maxSector * 100)}%"></div>
+                    </div>
+                </div>
+                <div class="sector-count">${devCount}</div>
+            </div>
+        `;
+
+        // --- API Functions ---
+        const API = 'http://localhost:5000/api';
+
+        function showToast(msg, type='info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast ' + type;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        async function sendEmails() {
+            const btn = document.getElementById('btnSendEmails');
+            btn.disabled = true;
+            showToast('Abriendo ventanas de Outlook...', 'info');
+            try {
+                const res = await fetch(`${API}/send-emails`, { method: 'POST' });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast(`${data.sent} ventanas de Outlook abiertas`, 'success');
+                } else {
+                    showToast(data.error || 'Error al enviar', 'error');
+                }
+            } catch (e) {
+                showToast('No se pudo conectar al servidor. Ejecuta: python scripts/api_server.py', 'error');
+            }
+            btn.disabled = false;
+        }
+
+        async function searchJobs(focus = 'all') {
+            const btn = document.getElementById('btnSearchJobs');
+            btn.disabled = true;
+            const focusLabel = focus === 'profile' ? 'basado en tu perfil' : focus;
+            showToast(`Buscando empleos ${focusLabel}...`, 'info');
+            try {
+                const res = await fetch(`${API}/search-jobs`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ focus })
+                });
+                const data = await res.json();
+                if (data.ok && data.jobs && data.jobs.length > 0) {
+                    showToast(`${data.jobs.length} empleos encontrados`, 'success');
+                    const card = document.getElementById('searchResultsCard');
+                    const list = document.getElementById('searchResults');
+                    const count = document.getElementById('searchCount');
+                    count.textContent = `${data.jobs.length} resultados`;
+                    list.innerHTML = data.jobs.map(j => `
+                        <div style="padding:10px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="window.open('${j.url}','_blank')">
+                            <div style="font-weight:600; font-size:13px; color:var(--text-primary);">${j.query}</div>
+                            <div style="font-size:12px; color:var(--text-secondary);">${j.location} · ${j.platform}</div>
+                            <div style="font-size:11px; color:var(--blue);">${j.url.substring(0,60)}...</div>
+                        </div>
+                    `).join('');
+                    card.style.display = 'block';
+                } else {
+                    showToast('No se encontraron resultados nuevos', 'info');
+                }
+            } catch (e) {
+                showToast('No se pudo conectar al servidor', 'error');
+            }
+            btn.disabled = false;
+        }
+
+        async function importCV() {
+            showToast('Abriendo selector de archivos...', 'info');
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.pdf,.doc,.docx,.tex';
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                showToast(`${file.name} seleccionado`, 'info');
+                const fd = new FormData();
+                fd.append('file', file);
+                try {
+                    const res = await fetch(`${API}/import-cv`, { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (data.ok) {
+                        showToast(`CV importado: ${data.filename}`, 'success');
+                    } else {
+                        showToast(data.error, 'error');
+                    }
+                } catch (err) {
+                    showToast('Error al importar', 'error');
+                }
+            };
+            input.click();
+        }
+
+        // --- LinkedIn ---
+        async function saveLinkedIn() {
+            const url = document.getElementById('linkedinUrlInput').value.trim();
+            if (!url) return;
+            const fullUrl = url.startsWith('http') ? url : 'https://www.linkedin.com/in/' + url.replace(/^\/?in\//, '');
+            try {
+                await fetch(`${API}/profile`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ linkedin_url: fullUrl })
+                });
+                showLinkedIn(fullUrl);
+                showToast('Perfil LinkedIn guardado', 'success');
+            } catch (e) {
+                // Fallback to localStorage
+                localStorage.setItem('linkedin_url', fullUrl);
+                showLinkedIn(fullUrl);
+            }
+        }
+
+        function showLinkedIn(url) {
+            document.getElementById('linkedinInput').style.display = 'none';
+            // Update profile link if it exists
+            const profileLink = document.getElementById('profileLinkedIn');
+            if (profileLink) profileLink.href = url;
+        }
+
+        // Load saved LinkedIn on startup
+        (async () => {
+            try {
+                const res = await fetch(`${API}/profile`);
+                const config = await res.json();
+                if (config.linkedin_url) showLinkedIn(config.linkedin_url);
+                if (config.photo_path) loadPhoto(config.photo_path);
+            } catch (e) {
+                const saved = localStorage.getItem('linkedin_url');
+                if (saved) showLinkedIn(saved);
+            }
+        })();
+
+        // --- Refresh ---
+        async function refreshData() {
+            const btn = document.getElementById('btnRefresh');
+            btn.classList.add('loading');
+            btn.disabled = true;
+            showToast('Actualizando datos...', 'info');
+            try {
+                const res = await fetch(`${API}/refresh`);
+                const data = await res.json();
+                if (data.ok) {
+                    // Update stats
+                    animateValue('statTotal', parseInt(document.getElementById('statTotal').textContent), data.stats.total, 500);
+                    animateValue('statApplied', parseInt(document.getElementById('statApplied').textContent), data.stats.applied, 500);
+                    animateValue('statFound', parseInt(document.getElementById('statFound').textContent), data.stats.found, 500);
+                    animateValue('statInterview', parseInt(document.getElementById('statInterview').textContent), data.stats.interview, 500);
+                    animateValue('statOffer', parseInt(document.getElementById('statOffer').textContent), data.stats.offer, 500);
+
+                    // Update profile stats
+                    document.getElementById('profileStatTotal').textContent = data.stats.total;
+                    document.getElementById('profileStatApplied').textContent = data.stats.applied;
+                    document.getElementById('profileStatPending').textContent = data.stats.found;
+
+                    // Update pending count
+                    document.getElementById('pendingCount').textContent = data.stats.found;
+
+                    // Update sync time
+                    document.getElementById('lastSync').textContent = `Sync: ${new Date().toLocaleString('es-ES')}`;
+
+                    showToast(`${data.stats.total} ofertas cargadas`, 'success');
+                }
+            } catch (e) {
+                showToast('Error al actualizar', 'error');
+            }
+            btn.classList.remove('loading');
+            btn.disabled = false;
+        }
+
+        // --- Photo Upload ---
+        function uploadPhoto() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const fd = new FormData();
+                fd.append('photo', file);
+                try {
+                    const res = await fetch(`${API}/profile/photo`, { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (data.ok) {
+                        loadPhoto(data.photo_url);
+                        showToast('Foto actualizada', 'success');
+                    } else {
+                        showToast(data.error, 'error');
+                    }
+                } catch (err) {
+                    showToast('Error al subir foto', 'error');
+                }
+            };
+            input.click();
+        }
+
+        function loadPhoto(url) {
+            const avatar = document.getElementById('profileAvatar');
+            const initials = document.getElementById('avatarInitials');
+            // Remove old img if any
+            const oldImg = avatar.querySelector('img');
+            if (oldImg) oldImg.remove();
+            // Add new img
+            const img = document.createElement('img');
+            img.src = url.startsWith('http') ? url : `/${url}`;
+            img.alt = 'Profile';
+            img.onerror = () => img.remove();
+            avatar.insertBefore(img, initials);
+        }
+    </script>
+</body>
+</html>

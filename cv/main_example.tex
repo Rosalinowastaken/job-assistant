@@ -1,0 +1,214 @@
+%% Master CV - Rosalino Martinez Alban
+%% Comprehensive overview of all competencies, experience, and achievements.
+%% Use as a master reference when tailoring role-specific CVs.
+%%
+%% Compile with: lualatex main_example.tex
+%% (pdflatex often fails on modern MiKTeX with fontawesome5 font-expansion errors.)
+
+\documentclass[11pt,a4paper,sans]{moderncv}
+\moderncvstyle{banking}
+\moderncvcolor{blue}
+
+% Force both first and last name AND section headings to render in moderncv
+% blue (color1). Default banking on lualatex+MiKTeX leaves these black, which
+% looks inconsistent with the rest of the blue accent scheme.
+\renewcommand*{\firstnamestyle}[1]{{\fontsize{34}{36}\bfseries\upshape\color{color1}#1}}
+\renewcommand*{\lastnamestyle}[1]{{\fontsize{34}{36}\bfseries\upshape\color{color1}#1}}
+\renewcommand*{\sectionstyle}[1]{{\sectionfont\color{color1}#1}}
+
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=blue,
+    pdftitle={Rosalino Martinez Alban - CV},
+    pdfpagemode=FullScreen,
+}
+\usepackage[scale=0.80]{geometry}
+\usepackage{import}
+\usepackage{needspace}
+
+% personal data
+\name{Rosalino}{Martinez Alban}
+\address{Madrid, Spain}{}{}
+\phone[mobile]{+34 685 387 917}
+\email{rosalino.ma@outlook.com}
+\extrainfo{\href{https://linkedin.com/in/rosalino-martinez-alban-305586370}{LinkedIn}, \href{https://github.com/Rosalinowastaken}{GitHub}}
+
+\begin{document}
+
+\makecvtitle
+
+% ============================================================
+%     PROFILE STATEMENT
+% ============================================================
+
+\vspace{6pt}
+\small{Junior Cybersecurity Specialist with a strong foundation as a Full Stack Developer. Currently completing a Master's in Cybersecurity and AI, with hands-on experience building an end-to-end local SOC and integrating local LLMs for threat analysis. Eager to leverage my understanding of secure architectures to defend critical infrastructures effectively.}
+
+% ============================================================
+%     CORE COMPETENCIES
+% ============================================================
+
+\section{Core Competencies}
+\vspace{1pt}
+\begin{itemize}
+
+\item \textbf{Cybersecurity \& SOC}: Wazuh, Cowrie Honeypot, Splunk, Elastic, Kismet, Aircrack-ng, Wireshark, MITRE ATT\&CK.
+
+\item \textbf{Backend Development}: Java (Spring Boot, Hibernate, MVC, Security), Python (FastAPI), Node.js, C.
+
+\item \textbf{Frontend Development}: Angular, React, TypeScript, JavaScript, HTML5/CSS3, Electron.
+
+\item \textbf{Databases \& DevOps}: SQL (MySQL, PostgreSQL, Oracle), NoSQL (MongoDB), Docker, Docker Compose, Linux Administration (Debian, Arch), Nginx, Postman.
+
+\item \textbf{AI \& LLMs}: Local LLM Integration (Ollama), Llama 3.2 Vision, Whisper, NLP for log analysis.
+
+\end{itemize}
+
+% ============================================================
+%     PROFESSIONAL EXPERIENCE
+% ============================================================
+
+\section{Professional Experience}
+\vspace{3pt}
+\begin{itemize}
+
+% --- Most Recent Role ---
+\needspace{5\baselineskip}
+\item{\cventry{11/2024--Present}{Valhalla SOC Project Leader}{Academic Project}{Madrid}{}{\vspace{1pt}
+\begin{itemize}
+    \item Designed and deployed a privacy-first, zero-cost SOC locally using Docker Compose, integrating Wazuh and Cowrie.
+    \item Migrated the backend to FastAPI and frontend to React, stabilizing the architecture and adding JWT/RBAC security.
+    \item Integrated local Ollama LLMs for automated threat triage and playbook generation based on MITRE ATT\&CK.
+\end{itemize}}}
+
+\vspace{3pt}
+
+% --- Instituto Villablanca ---
+\needspace{5\baselineskip}
+\item{\cventry{09/2025--12/2025}{Full Stack Developer}{Instituto Villablanca}{Madrid}{}{\vspace{1pt}
+\begin{itemize}
+    \item Developed a comprehensive academic management platform using Angular and Spring Boot.
+    \item Implemented secure JWT and RBAC systems, ensuring GDPR compliance for sensitive student data.
+    \item Built a bulk CSV import engine and dynamic PDF reporting module with JFreeChart.
+\end{itemize}}}
+
+\vspace{3pt}
+
+% --- Konecta - DHL ---
+\needspace{5\baselineskip}
+\item{\cventry{11/2023--11/2024}{Bilingual Customer Service Agent}{Konecta - DHL}{Madrid}{}{\vspace{1pt}
+\begin{itemize}
+    \item Managed logistics incidents and customer communications in a Spanish/English bilingual environment.
+    \item Developed strong incident resolution and communication skills under pressure.
+\end{itemize}}}
+
+\vspace{3pt}
+
+% --- Easymatic ---
+\needspace{5\baselineskip}
+\item{\cventry{03/2023--06/2023}{Web Development Technician}{Easymatic}{Madrid}{}{\vspace{1pt}
+\begin{itemize}
+    \item Developed and deployed custom WordPress sites with Elementor, HTML/CSS.
+    \item Technical SEO optimization and handled production migrations.
+\end{itemize}}}
+
+\end{itemize}
+
+% ============================================================
+%     EDUCATION
+% ============================================================
+
+\section{Education}
+\vspace{1pt}
+\begin{itemize}
+
+\needspace{5\baselineskip}
+\item{\cventry{10/2024--Present}{Master's in Cybersecurity and Artificial Intelligence}{Evolve}{Madrid, Spain}{}{\vspace{1pt}
+Focus on Offensive Security, Applied AI, and Threat Detection. Thesis: "Valhalla SOC - Local AI SOC".
+}}
+
+\vspace{3pt}
+
+\needspace{5\baselineskip}
+\item{\cventry{09/2023--2025}{Higher Technician in Multiplatform Application Development (DAM)}{IES Villablanca}{Madrid, Spain}{}{\vspace{1pt}
+Java, Spring Boot, Angular, PostgreSQL.
+}}
+
+\vspace{3pt}
+
+\needspace{5\baselineskip}
+\item{\cventry{--2023}{Intermediate Technician in Microcomputer Systems and Networks (SMR)}{IES Ortega y Gasset}{Madrid, Spain}{}{\vspace{1pt}
+Networking and Systems Administration.
+}}
+
+\end{itemize}
+
+% ============================================================
+%     CERTIFICATIONS
+% ============================================================
+
+\section{Certifications}
+\vspace{1pt}
+\begin{itemize}
+\item SQL from Scratch
+\item React for Beginners
+\item Introduction to Ethical Hacking
+\item JWT Security in REST APIs
+\end{itemize}
+
+% ============================================================
+%     LANGUAGES
+% ============================================================
+
+\section{Languages}
+\vspace{1pt}
+\begin{itemize}
+\item Spanish (Native), English (C1).
+\end{itemize}
+
+% ============================================================
+%     INDEPENDENT PROJECTS
+% ============================================================
+
+\section{Independent Projects}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{Essencer}: Client-server multimodal pipeline combining Whisper STT for audio transcription and Llama 3.2 Vision.
+\item \textbf{TextToStock}: Local semantic search engine using CLIP embeddings.
+\end{itemize}
+
+% ============================================================
+%     PUBLICATIONS (optional)
+% ============================================================
+
+\section{Publications}
+\vspace{1pt}
+\begin{itemize}
+% \item [Author(s)] ([Year]). [Title]. [Journal/Conference]. \href{[DOI_URL]}{DOI link}
+\end{itemize}
+
+% ============================================================
+%     HONORS AND AWARDS (optional)
+% ============================================================
+
+\section{Honors and Awards}
+\vspace{1pt}
+\begin{itemize}
+% \item{\textbf{[Award Name]} -- [Event/Organization] ([Year]).}
+\end{itemize}
+
+% ============================================================
+%     REFERENCES
+% ============================================================
+
+\section{References}
+\vspace{1pt}
+\begin{itemize}
+\item{Available upon request.}
+\end{itemize}
+
+\end{document}
